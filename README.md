@@ -1,41 +1,82 @@
-<<<<<<< HEAD
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Knight Frank – Global Investment Portal
+
+Investment property portal prototype developed as part of the Knight Frank AI Intern Technical Challenge.
+
+## Overview
+
+The portal allows investors to explore commercial real estate investment opportunities across global markets through an interactive and intuitive interface.
+
+It includes property discovery, investment filtering, property comparisons, and an AI-powered conversational assistant.
+
+## Features
+
+- **Investor Dashboard** – Overview of investment opportunities.
+- **Property Marketplace** – Browse global commercial property listings.
+- **Advanced Search & Filters** – Filter by region, asset class, tenure, and yield.
+- **Property Details** – View investment information and property highlights.
+- **Investment Map** – Explore property locations geographically.
+- **AI Investment Assistant** – Ask investment-related questions using Google Gemini.
+- **Favourites** – Save interesting investment opportunities.
+- **Property Comparison** – Compare selected investment assets.
+- **Recently Viewed** – Access previously explored properties.
+- **Contact & Enquiry** – Submit property-related enquiries.
+- **Authentication** – Demo login and protected investor portal.
+
+## Technology Stack
+
+- Next.js
+- JavaScript
+- Tailwind CSS
+- Google Gemini API
+- Leaflet / OpenStreetMap
+- Lucide React
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/usmanqamar123/kf-investment-portal.git
+cd kf-investment-portal
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env.local` file in the project root:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+AUTH_SECRET=your_random_secret
+DEMO_EMAIL=your_demo_email
+DEMO_PASSWORD=your_demo_password
+```
+
+Never commit `.env.local` or expose API keys publicly.
+
+### 4. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+AI Assistant
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The portal integrates Google's Gemini API to support conversational investment property discovery.
 
-## Learn More
+The assistant is designed to answer questions related to the portal's property dataset and investment opportunities.
 
-To learn more about Next.js, take a look at the following resources:
+Project Status
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Prototype developed for the Knight Frank Global Investment Portal technical assessment.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Disclaimer
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-=======
-# kf-investment-portal
-This is the Investment Portal for the clients to look for the investment opportunity and investment in better opportunity.
->>>>>>> b896e0662720f27dfdd984a470340e2a21a73136
+This is an assessment prototype. Property information and investment figures are sample data and should not be treated as actual investment advice.
