@@ -1,21 +1,42 @@
 @import "tailwindcss";
 
 :root {
+  --brand: #d0103a;
+  --brand-hover: #9b1632;
+  --brand-border: #d0103a;
+  --brand-border-hover: #9b1632;
+
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #111111;
+  --muted: #737373;
+  --surface: #fafafa;
+  --border: #e5e5e5;
+
+  --font-heading: "Tiempos Headline", Georgia, serif;
 }
 
 @theme inline {
-  --color-background: var(--background);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --font-heading: var(--font-tiempos);
+  --font-heading: var(--font-heading);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #ffffff;
   }
 }
 
@@ -23,4 +44,34 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  color: #111111;
+}
+
+button, a {
+  transition: all 0.2s ease;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: #d0103a;
+  color: white;
+}
+
+@layer utilities {
+  .heading-font {
+    font-family: var(--font-heading);
+  }
+
+  .brand-gradient {
+    background: linear-gradient(135deg, #d0103a, #9b1632);
+  }
 }
