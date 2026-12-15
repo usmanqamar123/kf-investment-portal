@@ -1,44 +1,52 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, Clock3 } from "lucide-react";
 
 import PropertyCard from "@/app/components/PropertyCard";
-import { properties } from "@/app/lib/properties";
+import { useProperties } from "@/app/lib/propertyStore";
 
 export default function RecentlyViewedProperties() {
-  const [recentProperties, setRecentProperties] = useState([]);
+  const properties = useProperties();
 
- useEffect(() => {
-  let animationFrame;
-
-  try {
-    const savedIds = JSON.parse(
-      localStorage.getItem("kf_recently_viewed") || "[]"
-    );
-
-    if (!Array.isArray(savedIds)) return;
-
-    const viewedProperties = savedIds
-      .filter((id) => typeof id === "string")
-      .map((id) => properties.find((property) => property.id === id))
-      .filter(Boolean);
-
-    animationFrame = requestAnimationFrame(() => {
-      setRecentProperties(viewedProperties);
-    });
-  } catch (error) {
-    console.error("Unable to load recently viewed properties:", error);
-  }
+  
+  const subscribe = (callback) => {
+  window.addEventListener("storage", callback);
+  window.addEventListener("kf-recently-viewed-updated", callback);
 
   return () => {
-    if (animationFrame) {
-      cancelAnimationFrame(animationFrame);
-    }
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("kf-recently-viewed-updated", callback);
   };
-}, []);
+};
+
+const getSnapshot = () =>
+  window.localStorage.getItem("kf_recently_viewed") || "[]";
+
+const getServerSnapshot = () => "[]";
+
+const savedIds = useSyncExternalStore(
+  subscribe,
+  getSnapshot,
+  getServerSnapshot
+);
+
+const recentProperties = useMemo(() => {
+  try {
+    const ids = JSON.parse(savedIds);
+
+    if (!Array.isArray(ids)) return [];
+
+    return ids
+      .map((id) => properties.find((property) => property.id === id))
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}, [savedIds]);
+
 
   if (recentProperties.length === 0) {
     return null;
@@ -63,7 +71,7 @@ export default function RecentlyViewedProperties() {
         </div>
 
         <Link
-          href="/properties"
+          href="/portal/properties"
           className="flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand-hover"
         >
           Explore All
@@ -73,7 +81,10 @@ export default function RecentlyViewedProperties() {
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {recentProperties.map((property) => (
-          <PropertyCard key={property.id} property={property} />
+          <PropertyCard
+            key={property.id}
+            property={property}
+          />
         ))}
       </div>
     </section>

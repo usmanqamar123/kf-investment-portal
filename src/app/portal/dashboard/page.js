@@ -1,4 +1,4 @@
-
+"use client";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -7,38 +7,40 @@ import {
   Globe2,
   TrendingUp,
   Wallet,
+  Sparkles,
 } from "lucide-react";
 
 import PropertyCard from "@/app/components/PropertyCard";
-import { properties, regions, assetClasses } from "@/app/lib/properties";
+import { regionImages, regions, assetClasses } from "@/app/lib/properties";
+import { useProperties } from "@/app/lib/propertyStore";
 import Image from "next/image";
 import RecentlyViewedProperties from "@/app/components/RecentlyViewedProperties";
+import RecommendedForYou from "@/app/components/RecommendedForYou";
 
-const regionImages = {
-  Asia: "photo-1480714378408-67cf0d13bc1b",
-  Australia: "photo-1506973035872-a4ec16b8e8d9",
-  Europe: "photo-1513635269975-59663e0ac1ad",
-  UK: "photo-1513635269975-59663e0ac1ad",
-  USA: "photo-1486406146926-c627a92ad1ab",
-  Africa: "photo-1489749798305-4fea3ae63d43",
-  "Middle East": "photo-1512453979798-5ea266f8880c",
-  "Rest of the World": "photo-1497366811353-6870744d04b2",
-};
 
-const stats = [
+export default function DashboardPage() {
+  const properties = useProperties();
+  const featured = properties.slice(0, 3);
+
+
+  const stats = [
   {
     title: "Available Opportunities",
-    value: "06",
+    value: String(properties.length).padStart(2, "0"),
     icon: Building2,
   },
   {
     title: "Global Regions",
-    value: "08",
+    value: String(
+      new Set(properties.map((property) => property.region).filter(Boolean)).size
+    ).padStart(2, "0"),
     icon: Globe2,
   },
   {
     title: "Asset Classes",
-    value: "07",
+    value: String(
+      new Set(properties.map((property) => property.assetClass).filter(Boolean)).size
+    ).padStart(2, "0"),
     icon: Wallet,
   },
   {
@@ -48,8 +50,12 @@ const stats = [
   },
 ];
 
-export default function DashboardPage() {
-  const featured = properties.slice(0, 3);
+
+  
+  const recommended = properties
+    .filter((property) => property.yield >= 6)
+    .sort((a, b) => b.yield - a.yield)
+    .slice(0, 3);
 
   return (
     <div className="space-y-16">
@@ -75,7 +81,7 @@ export default function DashboardPage() {
         </div>
 
         <Link
-          href="/properties"
+          href="/portal/properties"
           className="inline-flex shrink-0 items-center justify-center gap-3 rounded-lg bg-brand px-6 py-4 font-semibold text-white hover:bg-brand-hover"
         >
           Explore Investments
@@ -83,6 +89,8 @@ export default function DashboardPage() {
         </Link>
 
       </section>
+
+
 
       {/* Overview statistics */}
       <section>
@@ -111,6 +119,13 @@ export default function DashboardPage() {
         </div>
       </section>
 
+
+{/* Recommended investments */}
+<section>
+  <RecommendedForYou />
+</section>
+
+
       {/* Region selection */}
       <section>
         <div className="mb-8 flex items-end justify-between gap-4">
@@ -131,28 +146,28 @@ export default function DashboardPage() {
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
 
-          {regions.map((region) => (
-            <Link
-              key={region}
-              href={`/properties?region=${encodeURIComponent(region)}`}
-              className="group relative h-36 overflow-hidden rounded-xl bg-gray-900 sm:h-44"
-            >
-              <Image
-                src={`https://images.unsplash.com/${regionImages[region]}?w=700`}
-                alt={region}
-                width={700}
-                height={700}
-                className="absolute inset-0 h-full w-full object-cover opacity-65 transition duration-500 group-hover:scale-110 group-hover:opacity-80"
-              />
+     {regions.map((region) => (
+  <Link
+    key={region}
+    href={`/portal/properties?region=${encodeURIComponent(region)}`}
+    className="group relative h-36 overflow-hidden rounded-xl bg-gray-900 sm:h-44"
+  >
+    <Image
+      src={regionImages[region]}
+      alt={`${region} investment opportunities`}
+      fill
+      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+      className="object-cover opacity-80 transition duration-500 group-hover:scale-110 group-hover:opacity-100"
+    />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+    <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
 
-              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-4 text-white">
-                <span className="font-semibold">{region}</span>
-                <ArrowUpRight size={19} />
-              </div>
-            </Link>
-          ))}
+    <div className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-between p-4 text-white">
+      <span className="font-semibold">{region}</span>
+      <ArrowUpRight size={19} />
+    </div>
+  </Link>
+))}
 
         </div>
       </section>
@@ -173,7 +188,7 @@ export default function DashboardPage() {
           {assetClasses.map((asset) => (
             <Link
               key={asset}
-              href={`/properties?assetClass=${encodeURIComponent(asset)}`}
+              href={`/portal/properties?assetClass=${encodeURIComponent(asset)}`}
               className="rounded-full border border-gray-300 px-5 py-3 text-sm font-medium hover:border-brand hover:bg-brand hover:text-white"
             >
               {asset}
@@ -197,7 +212,7 @@ export default function DashboardPage() {
           </div>
 
           <Link
-            href="/properties"
+            href="/portal/properties"
             className="flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand-hover"
           >
             View All Opportunities
@@ -229,7 +244,7 @@ export default function DashboardPage() {
           Investment Advisory
         </p>
 
-        <h2 className="heading-font mt-5 max-w-2xl text-4xl leading-tight text-white sm:text-5xl">
+        <h2 className="heading-font mt-5 max-w-2xl text-4xl leading-tight !text-white sm:text-5xl">
           Looking for a specific investment opportunity?
         </h2>
 
@@ -238,13 +253,13 @@ export default function DashboardPage() {
           opportunities aligned with your investment objectives.
         </p>
 
-        <a
-          href="mailto:investments@knightfrank.com"
+        <Link
+          href="/portal/contact"
           className="mt-8 inline-flex items-center gap-3 rounded-lg bg-brand px-6 py-4 font-semibold text-white hover:bg-brand-hover"
         >
           Contact Advisory Team
           <ArrowUpRight size={19} />
-        </a>
+        </Link>
 
       </section>
 

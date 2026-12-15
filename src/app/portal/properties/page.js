@@ -1,127 +1,211 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, X, ArrowUpDown } from "lucide-react";
 
 import PropertyCard from "@/app/components/PropertyCard";
-import { properties, regions, assetClasses } from "@/app/lib/properties";
+import { regions, assetClasses } from "@/app/lib/properties";
+import { useProperties } from "@/app/lib/propertyStore";
 
 export default function PropertiesPage() {
   const [search, setSearch] = useState("");
-  const [region, setRegion] = useState("All Regions");
-  const [assetClass, setAssetClass] = useState("All Assets");
-  const [tenure, setTenure] = useState("All");
-  const [minimumYield, setMinimumYield] = useState("");
     const [sortBy, setSortBy] = useState("featured");
+    const properties = useProperties();
+
+      const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const regionFromUrl = searchParams.get("region");
+  const assetClassFromUrl = searchParams.get("assetClass");
+  const countryFromUrl = searchParams.get("country");
+  const tenureFromUrl = searchParams.get("tenure") || "All";
+const minimumYieldFromUrl = searchParams.get("minimumYield") || "";
 
 
- 
-const filteredProperties = useMemo(() => {
-  const query = search.toLowerCase().trim();
+const region = regions.includes(regionFromUrl)
+  ? regionFromUrl
+  : "All Regions";
 
-  // 1. Filter properties
-  const filtered = properties.filter((property) => {
-    const matchesSearch =
-      property.name.toLowerCase().includes(query) ||
-      property.city.toLowerCase().includes(query) ||
-      property.country.toLowerCase().includes(query);
+const assetClass = assetClasses.includes(assetClassFromUrl)
+  ? assetClassFromUrl
+  : "All Assets";
 
-    const matchesRegion =
-      region === "All Regions" || property.region === region;
+const tenure = ["Freehold", "Leasehold"].includes(tenureFromUrl)
+  ? tenureFromUrl
+  : "All";
 
-    const matchesAsset =
-      assetClass === "All Assets" ||
-      property.assetClass === assetClass;
+const minimumYield =
+  minimumYieldFromUrl !== null &&
+  minimumYieldFromUrl.trim() !== "" &&
+  Number.isFinite(Number(minimumYieldFromUrl)) &&
+  Number(minimumYieldFromUrl) >= 0
+    ? minimumYieldFromUrl
+    : "";
 
-    const matchesTenure =
-      tenure === "All" || property.tenure === tenure;
+    const availableCountries = [
+  ...new Set(
+    properties
+      .filter(
+        (property) =>
+          region === "All Regions" || property.region === region
+      )
+      .map((property) => property.country)
+  ),
+].sort();
 
-    const matchesYield =
-      minimumYield === "" ||
-      property.yield >= Number(minimumYield);
+const country = availableCountries.includes(countryFromUrl)
+  ? countryFromUrl
+  : "All Countries";
 
-    return (
-      matchesSearch &&
-      matchesRegion &&
-      matchesAsset &&
-      matchesTenure &&
-      matchesYield
+
+  // Update URL when a region or asset class changes
+  function updateUrlFilter(key, value, defaultValue) {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (value === defaultValue) {
+      params.delete(key);
+    } else {
+      params.set(key, value);
+    }
+
+    const queryString = params.toString();
+
+    router.replace(
+      queryString ? `${pathname}?${queryString}` : pathname,
+      { scroll: false }
     );
-  });
-
-  // 2. Sort a new copy of filtered properties
-  const sorted = [...filtered];
-
-  switch (sortBy) {
-    case "price-asc":
-      sorted.sort((a, b) => a.price - b.price);
-      break;
-
-    case "price-desc":
-      sorted.sort((a, b) => b.price - a.price);
-      break;
-
-    case "yield-desc":
-      sorted.sort((a, b) => b.yield - a.yield);
-      break;
-
-    case "yield-asc":
-      sorted.sort((a, b) => a.yield - b.yield);
-      break;
-
-    case "size-desc":
-      sorted.sort((a, b) => b.size - a.size);
-      break;
-
-    case "size-asc":
-      sorted.sort((a, b) => a.size - b.size);
-      break;
-
-    case "featured":
-    default:
-      break;
   }
 
-  return sorted;
+  function handleRegionChange(value) {
+  const params = new URLSearchParams(searchParams.toString());
 
-}, [search, region, assetClass, tenure, minimumYield, sortBy]);
+  if (value === "All Regions") {
+    params.delete("region");
+  } else {
+    params.set("region", value);
+  }
+
+  // Reset country when region changes
+  params.delete("country");
+
+  const queryString = params.toString();
+
+  router.replace(
+    queryString ? `${pathname}?${queryString}` : pathname,
+    { scroll: false }
+  );
+}
 
  
+const query = search.toLowerCase().trim();
 
-  function clearFilters() {
-    setSearch("");
-    setRegion("All Regions");
-    setAssetClass("All Assets");
-    setTenure("All");
-    setMinimumYield("");
-    setSortBy("featured");
+const filtered = properties.filter((property) => {
+  const matchesSearch =
+    property.name.toLowerCase().includes(query) ||
+    property.city.toLowerCase().includes(query) ||
+    property.country.toLowerCase().includes(query);
 
-  }
+  const matchesRegion =
+    region === "All Regions" || property.region === region;
+
+  const matchesCountry =
+    country === "All Countries" || property.country === country;
+
+  const matchesAssetClass =
+    assetClass === "All Assets" ||
+    property.assetClass === assetClass;
+
+  const matchesTenure =
+    tenure === "All" || property.tenure === tenure;
+
+  const matchesYield =
+    minimumYield === "" ||
+    property.yield >= Number(minimumYield);
+
+  return (
+    matchesSearch &&
+    matchesRegion &&
+    matchesCountry &&
+    matchesAssetClass &&
+    matchesTenure &&
+    matchesYield
+  );
+});
+
+const filteredProperties = [...filtered];
+
+switch (sortBy) {
+  case "price-asc":
+    filteredProperties.sort((a, b) => a.price - b.price);
+    break;
+
+  case "price-desc":
+    filteredProperties.sort((a, b) => b.price - a.price);
+    break;
+
+  case "yield-desc":
+    filteredProperties.sort((a, b) => b.yield - a.yield);
+    break;
+
+  case "yield-asc":
+    filteredProperties.sort((a, b) => a.yield - b.yield);
+    break;
+
+  case "size-desc":
+    filteredProperties.sort((a, b) => b.size - a.size);
+    break;
+
+  case "size-asc":
+    filteredProperties.sort((a, b) => a.size - b.size);
+    break;
+
+  default:
+    break;
+}
+ 
+
+function clearFilters() {
+  setSearch("");
+  setSortBy("featured");
+
+  router.replace(pathname, { scroll: false });
+}
 
 
    // Remove individual filters
-  function removeFilter(type) {
-    switch (type) {
-      case "search":
-        setSearch("");
-        break;
-      case "region":
-        setRegion("All Regions");
-        break;
-      case "assetClass":
-        setAssetClass("All Assets");
-        break;
-      case "tenure":
-        setTenure("All");
-        break;
-      case "minimumYield":
-        setMinimumYield("");
-        break;
-      default:
-        break;
-    }
+ function removeFilter(type) {
+  switch (type) {
+    case "search":
+      setSearch("");
+      break;
+
+    case "region":
+      updateUrlFilter("region", "All Regions", "All Regions");
+      break;
+
+      case "country":
+  updateUrlFilter("country", "All Countries", "All Countries");
+  break;
+
+    case "assetClass":
+      updateUrlFilter("assetClass", "All Assets", "All Assets");
+      break;
+
+    case "tenure":
+      updateUrlFilter("tenure", "All", "All");
+      break;
+
+    case "minimumYield":
+      updateUrlFilter("minimumYield", "", "");
+      break;
+
+    default:
+      break;
   }
+}
 
     // Active filters
   const activeFilters = [
@@ -131,6 +215,9 @@ const filteredProperties = useMemo(() => {
     ...(region !== "All Regions"
       ? [{ type: "region", label: region }]
       : []),
+      ...(country !== "All Countries"
+  ? [{ type: "country", label: country }]
+  : []),
     ...(assetClass !== "All Assets"
       ? [{ type: "assetClass", label: assetClass }]
       : []),
@@ -173,8 +260,7 @@ const filteredProperties = useMemo(() => {
           <h2 className="text-lg font-semibold">Search and filter</h2>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-
+<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
           <div className="relative sm:col-span-2 lg:col-span-2">
             <Search
               size={19}
@@ -189,20 +275,38 @@ const filteredProperties = useMemo(() => {
             />
           </div>
 
-          <select
-            value={region}
-            onChange={(e) => setRegion(e.target.value)}
-            className="rounded-lg border border-gray-300 px-4 py-3.5 outline-none focus:border-brand"
-          >
-            <option>All Regions</option>
-            {regions.map((item) => (
-              <option key={item}>{item}</option>
-            ))}
-          </select>
+         <select
+  value={region}
+  onChange={(e) => handleRegionChange(e.target.value)}
+  className="rounded-lg border border-gray-300 px-4 py-3.5 outline-none focus:border-brand"
+>
+  <option>All Regions</option>
+  {regions.map((item) => (
+    <option key={item}>{item}</option>
+  ))}
+</select>
+
+<select
+  value={country}
+  onChange={(e) =>
+    updateUrlFilter("country", e.target.value, "All Countries")
+  }
+  className="rounded-lg border border-gray-300 px-4 py-3.5 outline-none focus:border-brand"
+>
+  <option value="All Countries">All Countries</option>
+
+  {availableCountries.map((item) => (
+    <option key={item} value={item}>
+      {item}
+    </option>
+  ))}
+</select>
 
           <select
             value={assetClass}
-            onChange={(e) => setAssetClass(e.target.value)}
+onChange={(e) => {
+  updateUrlFilter("assetClass", e.target.value, "All Assets");
+}}
             className="rounded-lg border border-gray-300 px-4 py-3.5 outline-none focus:border-brand"
           >
             {assetClasses.map((item) => (
@@ -212,8 +316,10 @@ const filteredProperties = useMemo(() => {
 
           <select
             value={tenure}
-            onChange={(e) => setTenure(e.target.value)}
-            className="rounded-lg border border-gray-300 px-4 py-3.5 outline-none focus:border-brand"
+onChange={(e) =>
+    updateUrlFilter("tenure", e.target.value, "All")
+  }
+              className="rounded-lg border border-gray-300 px-4 py-3.5 outline-none focus:border-brand"
           >
             <option value="All">All Tenures</option>
             <option value="Freehold">Freehold</option>
@@ -235,8 +341,10 @@ const filteredProperties = useMemo(() => {
               max="100"
               step="0.1"
               value={minimumYield}
-              onChange={(e) => setMinimumYield(e.target.value)}
-              placeholder="e.g. 6.5"
+ onChange={(e) =>
+    updateUrlFilter("minimumYield", e.target.value, "")
+  }
+                placeholder="e.g. 6.5"
               className="w-28 rounded-lg border border-gray-300 px-3 py-2.5 outline-none focus:border-brand"
             />
 

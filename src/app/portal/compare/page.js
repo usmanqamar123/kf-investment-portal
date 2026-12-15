@@ -90,7 +90,7 @@ export default function ComparePage() {
           </p>
 
           <Link
-            href="/properties"
+            href="/portal/properties"
             className="mt-7 inline-block rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-hover"
           >
             Explore Investments

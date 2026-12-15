@@ -131,16 +131,25 @@ export default function PropertyCard({ property }) {
   return (
     <article className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl">
 
-      <div className="relative h-60 overflow-hidden bg-gray-100">
-
-        <Image
-          src={property.image}
-          alt={property.name}
-          width={500}
-          height={500}
-          priority
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-        />
+<div className="relative h-60 overflow-hidden bg-gray-100">
+  {property.image &&
+  property.image !== "Image not found" &&
+  property.image.trim() !== "" ? (
+    <Image
+      src={property.image}
+      alt={property.name || "Investment property"}
+      width={500}
+      height={500}
+      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+      onError={(event) => {
+        event.currentTarget.style.display = "none";
+      }}
+    />
+  ) : (
+    <div className="flex h-full w-full items-center justify-center bg-gray-100 text-sm text-gray-400">
+      Image not available
+    </div>
+  )}
 
         <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-gray-800 shadow">
           {property.assetClass}
@@ -203,7 +212,7 @@ export default function PropertyCard({ property }) {
             <p className="text-xs text-gray-500">Property Size</p>
             <p className="mt-1 flex items-center gap-1 font-semibold">
               <Ruler size={14} />
-              {formatSize(property.size)}
+  <span>GLA / NLA: {formatSize(property.size)}</span>
             </p>
           </div>
 

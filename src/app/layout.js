@@ -14,7 +14,7 @@ import { ToastProvider } from "@/app/components/ToastProvider";
 // });
 
 export const metadata = {
-  title: "Knight Frank | Global Investment Portal",
+  title: "Global Investment Portal | Knight Frank UAE",
   description: "Discover global commercial real estate investment opportunities.",
 };
 

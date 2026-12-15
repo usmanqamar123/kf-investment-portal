@@ -6,16 +6,30 @@ import Link from "next/link";
 import { Heart, ArrowRight } from "lucide-react";
 
 import PropertyCard from "@/app/components/PropertyCard";
-import { properties } from "@/app/lib/properties";
+import { useProperties } from "@/app/lib/propertyStore";
 
 export default function FavouritesPage() {
+  // Get the latest property inventory.
+  const properties = useProperties();
+
   const [saved, setSaved] = useState([]);
 
   useEffect(() => {
     function loadSaved() {
-      setSaved(
-        JSON.parse(localStorage.getItem("kf-favourites") || "[]")
-      );
+      try {
+        const savedIds = JSON.parse(
+          localStorage.getItem("kf-favourites") || "[]"
+        );
+
+        setSaved(
+          Array.isArray(savedIds)
+            ? savedIds.filter((id) => typeof id === "string")
+            : []
+        );
+      } catch (error) {
+        console.error("Unable to load favourites:", error);
+        setSaved([]);
+      }
     }
 
     loadSaved();
@@ -29,13 +43,13 @@ export default function FavouritesPage() {
     };
   }, []);
 
-  const savedProperties = properties.filter((item) =>
-    saved.includes(item.id)
+  // Match saved IDs against the latest inventory.
+  const savedProperties = properties.filter((property) =>
+    saved.includes(String(property.id))
   );
 
   return (
     <div>
-
       <div className="mb-10">
         <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-brand">
           Your Shortlist
@@ -58,13 +72,15 @@ export default function FavouritesPage() {
 
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {savedProperties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
+              <PropertyCard
+                key={property.id}
+                property={property}
+              />
             ))}
           </div>
         </>
       ) : (
         <div className="rounded-xl border border-dashed border-gray-300 py-20 text-center">
-
           <Heart size={40} className="mx-auto text-brand/50" />
 
           <h2 className="heading-font mt-5 text-2xl">
@@ -76,16 +92,14 @@ export default function FavouritesPage() {
           </p>
 
           <Link
-            href="/properties"
+            href="/portal/properties"
             className="mt-7 inline-flex items-center gap-2 rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-hover"
           >
             Explore Investments
             <ArrowRight size={18} />
           </Link>
-
         </div>
       )}
-
     </div>
   );
 }

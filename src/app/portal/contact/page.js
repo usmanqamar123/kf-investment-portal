@@ -10,20 +10,23 @@ import {
   Clock,
   Globe2,
   Mail,
-  MapPin,
   Phone,
-  Send,
 } from "lucide-react";
+import Link from "next/link";
 
-import { properties } from "@/app/lib/properties";
+import { useProperties } from "@/app/lib/propertyStore";
 
 export default function ContactPage() {
   const searchParams = useSearchParams();
 
+  // Get the latest property inventory.
+  const properties = useProperties();
+
   const propertyId = searchParams.get("property");
 
+  // Find the selected property from the shared inventory.
   const selectedProperty = properties.find(
-    (property) => property.id === propertyId
+    (property) => String(property.id) === String(propertyId)
   );
 
   const [formData, setFormData] = useState({
@@ -110,6 +113,7 @@ export default function ContactPage() {
       console.log("New investment enquiry:", enquiry);
 
       setSubmitted(true);
+
       setFormData({
         fullName: "",
         email: "",
@@ -162,7 +166,6 @@ export default function ContactPage() {
 
       {/* Page Heading */}
       <section className="border-b border-gray-200 pb-10">
-
         <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-brand">
           Contact & Investment Advisory
         </p>
@@ -176,7 +179,6 @@ export default function ContactPage() {
           commercial real estate opportunities and investment
           strategies across international markets.
         </p>
-
       </section>
 
       {/* Contact Information and Form */}
@@ -184,7 +186,6 @@ export default function ContactPage() {
 
         {/* Contact Information */}
         <aside className="lg:col-span-1">
-
           <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-brand">
             Get in touch
           </p>
@@ -200,13 +201,11 @@ export default function ContactPage() {
           </p>
 
           <div className="mt-9 space-y-7">
-
             {contactDetails.map((detail) => {
               const Icon = detail.icon;
 
               return (
                 <div key={detail.title} className="flex gap-4">
-
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand/5">
                     <Icon size={20} className="text-brand" />
                   </div>
@@ -217,31 +216,28 @@ export default function ContactPage() {
                     </h3>
 
                     {detail.href ? (
-                      <a
+                      <Link
                         href={detail.href}
                         className="mt-1 block text-sm text-gray-500 hover:text-brand"
                       >
                         {detail.value}
-                      </a>
+                      </Link>
                     ) : (
                       <p className="mt-1 text-sm text-gray-500">
                         {detail.value}
                       </p>
                     )}
                   </div>
-
                 </div>
               );
             })}
-
           </div>
 
           {/* Advisory Message */}
           <div className="mt-10 rounded-xl bg-gray-950 p-6 text-white">
-
             <Building2 size={26} className="text-white/80" />
 
-            <h3 className="heading-font mt-5 text-2xl">
+            <h3 className="heading-font mt-5 text-2xl text-white!">
               Investment Advisory
             </h3>
 
@@ -250,18 +246,14 @@ export default function ContactPage() {
               opportunities supported by market knowledge and
               investment expertise.
             </p>
-
           </div>
-
         </aside>
 
         {/* Enquiry Form */}
         <div className="lg:col-span-2">
-
           <div className="rounded-xl border border-gray-200 bg-white p-6 sm:p-9">
 
             <div className="mb-8">
-
               <p className="text-sm font-semibold uppercase tracking-widest text-brand">
                 Send an enquiry
               </p>
@@ -274,13 +266,11 @@ export default function ContactPage() {
                 Complete the form below and share your investment
                 requirements with our advisory team.
               </p>
-
             </div>
 
             {/* Selected Property */}
             {selectedProperty && (
               <div className="mb-7 rounded-lg border border-brand/20 bg-brand/5 p-4">
-
                 <p className="text-xs font-semibold uppercase tracking-wider text-brand">
                   Enquiring about
                 </p>
@@ -293,14 +283,11 @@ export default function ContactPage() {
                   {selectedProperty.id} · {selectedProperty.city},{" "}
                   {selectedProperty.country}
                 </p>
-
               </div>
             )}
 
             {submitted ? (
-
               <div className="rounded-xl bg-green-50 px-6 py-12 text-center">
-
                 <CheckCircle2
                   size={48}
                   className="mx-auto text-green-600"
@@ -316,18 +303,15 @@ export default function ContactPage() {
                 </p>
 
                 <button
+                  type="button"
                   onClick={() => setSubmitted(false)}
                   className="mt-7 font-semibold text-brand hover:text-brand-hover"
                 >
                   Submit another enquiry
                 </button>
-
               </div>
-
             ) : (
-
               <form onSubmit={handleSubmit} noValidate>
-
                 <div className="grid gap-5 sm:grid-cols-2">
 
                   {/* Full Name */}
@@ -434,9 +418,7 @@ export default function ContactPage() {
                       <option value="Partnership">
                         Partnership
                       </option>
-                      <option value="Other">
-                        Other
-                      </option>
+                      <option value="Other">Other</option>
                     </select>
                   </div>
 
@@ -453,24 +435,14 @@ export default function ContactPage() {
                       className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-brand"
                     >
                       <option value="">Select your budget</option>
-                      <option value="Below $1 Million">
-                        Below $1 Million
+                      <option value="Below £1 Million">
+                        Below  £1 Million
                       </option>
-                      <option value="$1M - $5M">
-                        $1M - $5M
-                      </option>
-                      <option value="$5M - $10M">
-                        $5M - $10M
-                      </option>
-                      <option value="$10M - $50M">
-                        $10M - $50M
-                      </option>
-                      <option value="$50M+">
-                        $50M+
-                      </option>
-                      <option value="Not Decided">
-                        Not Decided
-                      </option>
+                      <option value="£1M - £5M">£1M - £5M</option>
+                      <option value="£5M - £10M">£5M - £10M</option>
+                      <option value="£10M - £50M">£10M - £50M</option>
+                      <option value="£50M+">£50M+</option>
+                      <option value="Not Decided">Not Decided</option>
                     </select>
 
                     {errors.budget && (
@@ -482,7 +454,6 @@ export default function ContactPage() {
 
                   {/* Message */}
                   <div className="sm:col-span-2">
-
                     <label className="mb-2 block text-sm font-medium">
                       Your Message *
                     </label>
@@ -501,9 +472,7 @@ export default function ContactPage() {
                         {errors.message}
                       </p>
                     )}
-
                   </div>
-
                 </div>
 
                 {errors.submit && (
@@ -514,7 +483,6 @@ export default function ContactPage() {
 
                 {/* Submit */}
                 <div className="mt-7">
-
                   <button
                     type="submit"
                     disabled={isSubmitting}
@@ -531,22 +499,14 @@ export default function ContactPage() {
                   </button>
 
                   <p className="mt-4 text-xs leading-6 text-gray-400">
-                    * Required fields. Your information is used for
-                    this prototype&apos;s enquiry workflow.
+                    * Required fields. Your information is used for this enquiry.
                   </p>
-
                 </div>
-
               </form>
-
             )}
-
           </div>
-
         </div>
-
       </section>
-
     </div>
   );
 }

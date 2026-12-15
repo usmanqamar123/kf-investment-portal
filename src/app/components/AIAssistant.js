@@ -14,15 +14,19 @@ import {
 } from "lucide-react";
 
 import { formatMoney } from "@/app/lib/properties";
+import { useProperties } from "@/app/lib/propertyStore";
 
 const suggestions = [
   "Show me industrial properties",
   "Find investments with yield above 6%",
-  "Show properties under $150 million",
-  "Find properties in Europe",
+  "Show properties under  £50 million",
+  "Find properties in London",
 ];
 
 export default function AIAssistant() {
+  // Get the latest property inventory from the shared property store.
+  const properties = useProperties();
+
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -30,73 +34,73 @@ export default function AIAssistant() {
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      text: "Hello! I'm your Knight Frank Investment Assistant. I can help you explore commercial properties, compare investment opportunities and find properties based on your investment criteria. What are you looking for?",
-    },
+text: "Hello! I'm your Knight Frank Investment Assistant. I can help you explore investment opportunities, discover properties across different regions and asset classes, compare available opportunities, and find investments that match your criteria. What type of investment are you looking for?",    },
   ]);
 
-  
-async function sendMessage(text = message) {
-  const question = text.trim();
+  async function sendMessage(text = message) {
+    const question = text.trim();
 
-  if (!question || isLoading) return;
+    if (!question || isLoading) return;
 
-  // Include the current question in the conversation history.
-  const conversationHistory = [
-    ...messages,
-    { role: "user", text: question },
-  ].slice(-10);
+    // Include the current question in the conversation history.
+    const conversationHistory = [
+      ...messages,
+      { role: "user", text: question },
+    ].slice(-10);
 
-  setMessages((previous) => [
-    ...previous,
-    { role: "user", text: question },
-  ]);
+    setMessages((previous) => [
+      ...previous,
+      { role: "user", text: question },
+    ]);
 
-  setMessage("");
-  setIsLoading(true);
+    setMessage("");
+    setIsLoading(true);
 
-  try {
-    const response = await fetch("/api/assistant", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        question,
-        history: conversationHistory,
-      }),
-    });
+    try {
+      const response = await fetch("/api/assistant", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          question,
+          history: conversationHistory,
 
-    const data = await response.json();
+          // Send the latest Admin/Portal property inventory.
+          properties,
+        }),
+      });
 
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Something went wrong. Please try again."
-      );
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Something went wrong. Please try again."
+        );
+      }
+
+      setMessages((previous) => [
+        ...previous,
+        {
+          role: "assistant",
+          text: data.answer,
+          results: data.properties || [],
+        },
+      ]);
+    } catch (error) {
+      setMessages((previous) => [
+        ...previous,
+        {
+          role: "assistant",
+          text:
+            error.message ||
+            "I'm unable to connect right now. Please try again.",
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
     }
-
-    setMessages((previous) => [
-      ...previous,
-      {
-        role: "assistant",
-        text: data.answer,
-        results: data.properties || [],
-      },
-    ]);
-  } catch (error) {
-    setMessages((previous) => [
-      ...previous,
-      {
-        role: "assistant",
-        text:
-          error.message ||
-          "I'm unable to connect right now. Please try again.",
-      },
-    ]);
-  } finally {
-    setIsLoading(false);
   }
-}
-
 
   function clearConversation() {
     if (isLoading) return;
@@ -118,6 +122,7 @@ async function sendMessage(text = message) {
             <p className="text-sm font-semibold text-gray-800">
               How can I help you?
             </p>
+
             <p className="mt-0.5 text-xs text-gray-500">
               Explore investment opportunities
             </p>
@@ -146,9 +151,10 @@ async function sendMessage(text = message) {
               </div>
 
               <div>
-                <h3 className="font-semibold">
+                <h3 className="font-semibold text-white!">
                   Investment Assistant
                 </h3>
+
                 <p className="text-xs text-gray-300">
                   Property search assistant
                 </p>
@@ -225,6 +231,7 @@ async function sendMessage(text = message) {
                               <p className="text-xs text-gray-500">
                                 Price (USD)
                               </p>
+
                               <p className="font-semibold text-gray-900">
                                 {formatMoney(property.price)}
                               </p>
@@ -234,6 +241,7 @@ async function sendMessage(text = message) {
                               <p className="text-xs text-gray-500">
                                 Net yield
                               </p>
+
                               <p className="font-semibold text-green-700">
                                 {property.yield}%
                               </p>
@@ -319,7 +327,7 @@ async function sendMessage(text = message) {
           </form>
 
           <div className="bg-white px-3 pb-2 text-center text-[10px] text-gray-400">
-            AI-powered property search · Demonstration assistant
+            AI powered property search assistant
           </div>
         </div>
       )}
