@@ -1,7 +1,6 @@
 
 "use client";
-
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, Suspense } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -28,7 +27,7 @@ const subscribeToHydration = () => () => {};
 const getHydrationSnapshot = () => true;
 const getServerHydrationSnapshot = () => false;
 
-export default function EditPropertyPage() {
+function EditPropertyContent() {
   const params = useParams();
   const router = useRouter();
 
@@ -573,5 +572,13 @@ function EditPropertyForm({ property, router }) {
         </form>
       </div>
     </main>
+  );
+}
+
+export default function EditPropertyPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <EditPropertyContent />
+    </Suspense>
   );
 }
