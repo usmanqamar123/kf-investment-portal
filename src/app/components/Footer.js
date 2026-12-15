@@ -4,7 +4,7 @@ export default function Footer() {
       <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-5 py-5 text-center text-xs text-gray-400 sm:flex-row sm:px-8 sm:text-left lg:px-10">
 
         <p>
-          © {new Date().getFullYear()} Knight Frank. All rights reserved.
+          © 2026 Knight Frank. All rights reserved.
         </p>
 
         <p>

@@ -48,7 +48,7 @@ export default function AdminLayout({ children }) {
 
       {/* Admin Footer */}
       <footer className="border-t border-gray-200 bg-white px-5 py-5 text-center text-xs text-gray-400">
-        © {new Date().getFullYear()} Knight Frank. Administration Portal
+        © 2026 Knight Frank. Administration Portal
       </footer>
 
     </div>
